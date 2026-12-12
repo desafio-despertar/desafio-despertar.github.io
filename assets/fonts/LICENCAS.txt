@@ -1,3 +1,5 @@
 Great Vibes — SIL Open Font License 1.1 — https://fonts.google.com/specimen/Great+Vibes
 Jost — SIL Open Font License 1.1 — https://fonts.google.com/specimen/Jost
 Ícones Phosphor — MIT — https://phosphoricons.com
+
+Cormorant Garamond (cormorant.woff2, cormorant-italico.woff2): SIL Open Font License 1.1, Christian Thalmann / Google Fonts.
