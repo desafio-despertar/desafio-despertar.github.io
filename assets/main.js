@@ -4,35 +4,37 @@
   // Ano no rodapé
   document.querySelectorAll('[data-ano]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-  // Contagem para a abertura VIP (02/01/2027, horário de Brasília)
-  const contagem = document.querySelector('.contagem');
-  if (contagem) {
-    const alvo = new Date(contagem.dataset.alvo).getTime();
+  // Contagens para a abertura VIP (02/01/2027, horário de Brasília)
+  const ALVO = new Date('2027-01-02T00:00:00-03:00').getTime();
+  const dois = (n) => String(n).padStart(2, '0');
+  const contagens = [...document.querySelectorAll('.contagem')].map((el) => {
     const campos = {};
-    contagem.querySelectorAll('[data-u]').forEach((el) => { campos[el.dataset.u] = el; });
-    const rotulo = contagem.querySelector('.contagem-rotulo');
-    const dois = (n) => String(n).padStart(2, '0');
-    const tick = () => {
-      let falta = Math.max(0, alvo - Date.now());
-      if (falta === 0) {
-        rotulo.textContent = 'Inscrições abertas para o grupo VIP';
-        contagem.querySelector('.contagem-num').hidden = true;
-        return false;
-      }
-      const d = Math.floor(falta / 864e5); falta -= d * 864e5;
-      const h = Math.floor(falta / 36e5); falta -= h * 36e5;
-      const m = Math.floor(falta / 6e4); falta -= m * 6e4;
-      const s = Math.floor(falta / 1e3);
-      campos.d.textContent = d;
-      campos.h.textContent = dois(h);
-      campos.m.textContent = dois(m);
-      campos.s.textContent = dois(s);
-      return true;
-    };
-    if (tick()) {
-      const id = setInterval(() => { if (!tick()) clearInterval(id); }, 1000);
+    el.querySelectorAll('[data-u]').forEach((c) => { campos[c.dataset.u] = c; });
+    return { el, campos };
+  });
+  const falta = document.querySelector('[data-falta]');
+  const tick = () => {
+    let r = Math.max(0, ALVO - Date.now());
+    if (r === 0) {
+      contagens.forEach(({ el }) => {
+        const rot = el.querySelector('.contagem-rotulo');
+        if (rot) rot.textContent = 'Inscrições abertas para o grupo VIP';
+        el.querySelector('.contagem-num').hidden = true;
+      });
+      if (falta) falta.parentElement.textContent = 'Inscrições abertas para o grupo VIP · vagas limitadas';
+      return false;
     }
-  }
+    const d = Math.floor(r / 864e5); r -= d * 864e5;
+    const h = Math.floor(r / 36e5); r -= h * 36e5;
+    const m = Math.floor(r / 6e4); r -= m * 6e4;
+    const s = Math.floor(r / 1e3);
+    contagens.forEach(({ campos }) => {
+      campos.d.textContent = d; campos.h.textContent = dois(h); campos.m.textContent = dois(m); campos.s.textContent = dois(s);
+    });
+    if (falta) falta.textContent = d > 1 ? `${d} dias` : d === 1 ? '1 dia' : `${dois(h)}h${dois(m)}`;
+    return true;
+  };
+  if (tick()) { const id = setInterval(() => { if (!tick()) clearInterval(id); }, 1000); }
 
   // Borda do topo ao rolar
   const topo = document.getElementById('topo');
