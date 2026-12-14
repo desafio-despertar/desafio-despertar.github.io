@@ -179,6 +179,10 @@ h1 em, h2 em { background: var(--grad-titulo); -webkit-background-clip: text; ba
 .ponto .ic svg { width: 24px; height: 24px; }
 .ponto h3 { font-size: 19px; }
 .ponto p { font-size: 16.5px; color: var(--texto-2); margin-top: 6px; line-height: 1.5; }
+.ponto:nth-child(even) { background: #551324; border-color: #551324; box-shadow: 0 14px 30px -22px rgba(85, 19, 36, .7); }
+.ponto:nth-child(even) h3 { color: #FFFFFF; }
+.ponto:nth-child(even) p { color: #F1DCD3; }
+.ponto:nth-child(even) .ic { background: rgba(235, 203, 143, .14); border-color: rgba(235, 203, 143, .45); color: #EBCB8F; }
 .assinatura { margin-top: 26px; font-size: 18px; color: var(--texto-2); }
 .assinatura .script { display: block; font-size: 50px; line-height: 1.1; margin-top: 2px; }
 
@@ -250,16 +254,16 @@ h1 em, h2 em { background: var(--grad-titulo); -webkit-background-clip: text; ba
 .rodape img { height: 48px; width: auto; }
 .rodape p { max-width: 70ch; }
 
-/* Barra fixa (celular) */
+/* Barra fixa (sempre visível) */
 .barra-cta {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: none;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: block;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   background: rgba(255, 255, 255, .95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--linha); box-shadow: 0 -10px 30px -20px rgba(110, 26, 45, .35);
   transform: translateY(110%); transition: transform .35s cubic-bezier(.2, .8, .2, 1);
 }
 .barra-cta.visivel { transform: none; }
-.barra-cta .btn { width: 100%; min-height: 52px; font-size: 14.5px; animation: none; }
+.barra-cta .btn { display: flex; width: 100%; max-width: 440px; margin: 0 auto; min-height: 52px; font-size: 14.5px; }
 .barra-nota { text-align: center; font-size: 12.5px; color: var(--texto-2); margin-top: 6px; letter-spacing: .02em; }
 .barra-nota b { color: #B3121F; font-weight: 600; }
 
@@ -302,7 +306,6 @@ h1 em, h2 em { background: var(--grad-titulo); -webkit-background-clip: text; ba
   .data b { grid-row: span 2; align-self: center; }
   .data h3 { margin-top: 0; font-size: 18px; }
   .data p { margin-top: 0; font-size: 15px; }
-  .barra-cta { display: block; }
 }
 @media (max-width: 600px) {
   .topo .wrap { height: 60px; }

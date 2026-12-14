@@ -38,22 +38,12 @@
 
   // Borda do topo ao rolar
   const topo = document.getElementById('topo');
-  // Barra fixa no celular: aparece depois da primeira dobra e some na chamada final
-  const barra = document.getElementById('barra-cta');
   const hero = document.querySelector('.hero');
-  const final = document.getElementById('final');
-  let heroVisivel = true;
-  let finalVisivel = false;
-  const atualizarBarra = () => { barra.classList.toggle('visivel', !heroVisivel && !finalVisivel); };
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => {
-      heroVisivel = e.isIntersecting;
       topo.classList.toggle('rolou', !e.isIntersecting || window.scrollY > 8);
-      atualizarBarra();
     }, { rootMargin: '-40% 0px 0px 0px' }).observe(hero);
-
-    new IntersectionObserver(([e]) => { finalVisivel = e.isIntersecting; atualizarBarra(); }).observe(final);
 
     // Revelar ao rolar
     const io = new IntersectionObserver((entradas) => {
@@ -64,7 +54,6 @@
     document.querySelectorAll('.revelar').forEach((el) => io.observe(el));
   } else {
     document.querySelectorAll('.revelar').forEach((el) => el.classList.add('visto'));
-    barra.classList.add('visivel');
   }
 
   window.addEventListener('scroll', () => { topo.classList.toggle('rolou', window.scrollY > 8); }, { passive: true });
