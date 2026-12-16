@@ -64,10 +64,23 @@
     if (d.open) itens.forEach((o) => { if (o !== d) o.open = false; });
   }));
 
-  // Cliques nos CTAs (pronto para Meta Pixel / GA, se forem instalados)
+  // Quem chega pelo link do Direct (?origem=direct). O Meta descarta a URL depois do
+  // domínio neste pixel (configuração básica), então marcamos a origem com um evento à parte.
+  let veioDoDirect = false;
+  try {
+    if (new URLSearchParams(location.search).get('origem') === 'direct') sessionStorage.setItem('origem', 'direct');
+    veioDoDirect = sessionStorage.getItem('origem') === 'direct';
+  } catch (e) {
+    veioDoDirect = /[?&]origem=direct\b/.test(location.search);
+  }
+
+  // Cliques nos CTAs: Lead = todos os cliques; Contact = só os que vieram do Direct
   document.querySelectorAll('[data-cta]').forEach((a) => a.addEventListener('click', () => {
     const local = a.dataset.cta;
-    if (typeof window.fbq === 'function') window.fbq('track', 'Lead', { content_name: local });
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', 'Lead', { content_name: local });
+      if (veioDoDirect) window.fbq('track', 'Contact', { content_name: local });
+    }
     if (typeof window.gtag === 'function') window.gtag('event', 'entrar_grupo_vip', { local });
   }));
 })();
