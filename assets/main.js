@@ -64,22 +64,26 @@
     if (d.open) itens.forEach((o) => { if (o !== d) o.open = false; });
   }));
 
-  // Quem chega pelo link do Direct (?origem=direct). O Meta descarta a URL depois do
-  // domínio neste pixel (configuração básica), então marcamos a origem com um evento à parte.
-  let veioDoDirect = false;
+  // Origem da visita (?origem=direct ou ?origem=bio). O Meta descarta a URL depois do
+  // domínio neste pixel (configuração básica), então cada origem vira um evento padrão à parte:
+  // Contact = veio do Direct; Schedule = veio do link da bio.
+  const eventoPorOrigem = { direct: 'Contact', bio: 'Schedule' };
+  let origem = null;
   try {
-    if (new URLSearchParams(location.search).get('origem') === 'direct') sessionStorage.setItem('origem', 'direct');
-    veioDoDirect = sessionStorage.getItem('origem') === 'direct';
+    const daUrl = new URLSearchParams(location.search).get('origem');
+    if (eventoPorOrigem[daUrl]) sessionStorage.setItem('origem', daUrl);
+    origem = sessionStorage.getItem('origem');
   } catch (e) {
-    veioDoDirect = /[?&]origem=direct\b/.test(location.search);
+    const m = location.search.match(/[?&]origem=(direct|bio)\b/);
+    origem = m && m[1];
   }
 
-  // Cliques nos CTAs: Lead = todos os cliques; Contact = só os que vieram do Direct
+  // Cliques nos CTAs: Lead = todos os cliques; mais o evento da origem, se houver
   document.querySelectorAll('[data-cta]').forEach((a) => a.addEventListener('click', () => {
     const local = a.dataset.cta;
     if (typeof window.fbq === 'function') {
       window.fbq('track', 'Lead', { content_name: local });
-      if (veioDoDirect) window.fbq('track', 'Contact', { content_name: local });
+      if (eventoPorOrigem[origem]) window.fbq('track', eventoPorOrigem[origem], { content_name: local });
     }
     if (typeof window.gtag === 'function') window.gtag('event', 'entrar_grupo_vip', { local });
   }));
